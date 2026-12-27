@@ -1,0 +1,30 @@
+{
+  "Language": { "switch": "العربية" },
+  "Auth": {
+    "signupTitle": "A fresh space, a lovely start",
+    "loginTitle": "Welcome back",
+    "signupIntro": "Create an account and bring your days and goals together.",
+    "loginIntro": "Sign in to continue your day in your own space.",
+    "name": "Name", "email": "Email address", "password": "Password",
+    "passwordHelp": "Use at least 12 characters. A long passphrase works well.",
+    "signup": "Create account", "login": "Sign in", "continue": "Working…",
+    "hasAccount": "Already have an account?", "newHere": "New to Waraqa?",
+    "privacy": "Your tasks, notes, and goals are private to your account.",
+    "rateLimit": "Too many attempts. Wait a moment and try again.",
+    "signupError": "Could not create your account. Check your details or try signing in.",
+    "loginError": "The email address or password is incorrect.",
+    "networkError": "Could not connect. Check your connection and try again."
+  },
+  "Planner": {
+    "day": "My planner", "goals": "My goals", "vision": "Vision board",
+    "todayTitle": "My day planner", "all": "All", "inProgress": "In progress", "completed": "Completed",
+    "today": "Today", "tasks": "Today’s tasks", "habits": "Daily habits", "notes": "Today’s notes",
+    "progress": "Today’s progress", "addTask": "Add task", "addHabit": "Add habit",
+    "retry": "Try again", "loading": "Loading…", "save": "Save", "cancel": "Cancel",
+    "goalList": "Goal list", "future": "My future vision", "addGoal": "Add goal", "addVision": "Add vision",
+    "done": "Completed", "markDone": "Mark as complete", "goalEmpty": "What goal would you like to reach?",
+    "visionEmpty": "Add an image or idea that captures your future.", "habitEmpty": "Add a habit to track each day.",
+    "taskEmpty": "Add your first task for today.", "taskFilteredEmpty": "There are no tasks in this category.",
+    "offline": "You’re offline", "offlineText": "Connect to the internet, then reload this page to return to your planner."
+  }
+}

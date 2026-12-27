@@ -2,11 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
-  CalendarDays,
   Check,
   CheckCheck,
-  ChevronLeft,
-  ChevronRight,
   CircleCheck,
   Clock3,
   Flower2,
@@ -20,6 +17,7 @@ import {
   Target,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AgendaCalendar } from "./agenda-calendar";
 import { dateKey, emptyDay, type Change } from "./model";
 import { readDay, updateDay } from "./actions";
 import { readJournal, saveJournal } from "@/features/journal/actions";
@@ -28,42 +26,40 @@ import { Editor, categoryNames, type Editing } from "./editor";
 import { AccountMenu } from "@/features/auth/account-menu";
 import { Board } from "./board";
 import { emptyBoard } from "./board-model";
+import { PwaRegistration } from "./pwa-registration";
+import { useLocale, useTranslations } from "next-intl";
 
-const locale = "ar-LB-u-ca-gregory";
-const number = (n: number) => n.toLocaleString(locale);
-const format = (d: Date, options: Intl.DateTimeFormatOptions) =>
-  d.toLocaleDateString(locale, options);
+const number = (n: number, locale: string) => n.toLocaleString(locale === "ar" ? "ar-LB-u-ca-gregory" : "en-US");
+const format = (d: Date, options: Intl.DateTimeFormatOptions, locale: string) =>
+  d.toLocaleDateString(locale === "ar" ? "ar-LB-u-ca-gregory" : "en-US", options);
 const tabs = [
   { id: "day", text: "أجندتي", Icon: BookOpen },
   { id: "goal", text: "أهدافي", Icon: Target },
   { id: "vision", text: "لوحة الرؤية", Icon: Picture },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
-function shift(date: Date, n: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + n);
-  return next;
-}
 async function initial() {
   const key = dateKey(new Date());
   const day = await readDay(key);
   const book = await readJournal();
   return { key, day, book };
 }
-function Circle({ value }: { value: number }) {
+function Circle({ value, locale }: { value: number; locale: string }) {
   return (
     <div
       className="ring"
       style={{ background: `conic-gradient(#507457 ${value}%, #e2e8d9 0)` }}
     >
       <span>
-        {number(value)}
+        {number(value, locale)}
         <small>٪</small>
       </span>
     </div>
   );
 }
 export function Planner({ userName }: { userName: string }) {
+  const locale = useLocale();
+  const t = useTranslations("Planner");
   const [key, setKey] = useState(""),
     [day, setDay] = useState(emptyDay),
     [book, setBook] = useState<Journal>({
@@ -151,7 +147,6 @@ export function Planner({ userName }: { userName: string }) {
       return r.ok;
     });
   const date = new Date((key || "2027-01-01") + "T12:00:00");
-  const start = shift(date, -date.getDay());
   const habits = book.items.filter((i) => i.kind === "habit");
   const taskCount = day.tasks.filter((t) => t.done).length,
     habitCount = habits.filter((i) => day.checkedHabits.includes(i.id)).length;
@@ -163,9 +158,9 @@ export function Planner({ userName }: { userName: string }) {
     )
     .toSorted((a, b) => (a.time || "99").localeCompare(b.time || "99"));
   const disabled = busy || !ready;
-  const month = key ? format(date, { month: "long", year: "numeric" }) : "…";
   return (
     <>
+      <PwaRegistration />
       <header>
         <div className="topbar">
           <button
@@ -174,7 +169,7 @@ export function Planner({ userName }: { userName: string }) {
             aria-label="ورقة، أجندتي"
           >
             <span className="brand-icon">
-              <Sprout size={26} />
+              <img src="/icons/waraka-mark.svg" alt="" />
             </span>
             ورقة
           </button>
@@ -205,7 +200,7 @@ export function Planner({ userName }: { userName: string }) {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
-                  })
+                  }, locale)
                 : "… "}
             </div>
             <h1>
@@ -219,23 +214,18 @@ export function Planner({ userName }: { userName: string }) {
               {tab === "day" ? (
                 <>
                   <CheckCheck size={17} />
-                  {number(done)} من {number(total)} مهام وعادات مكتملة
+                  {number(done, locale)} من {number(total, locale)} مهام وعادات مكتملة
                 </>
               ) : tab === "goal" ? (
                 <>
                   <Target size={16} />
-                  {number(
-                    book.items.filter((i) => i.kind === "goal" && i.done)
-                      .length,
-                  )}{" "}
+                  {number(book.items.filter((i) => i.kind === "goal" && i.done).length, locale)}{" "}
                   أهداف مكتملة
                 </>
               ) : (
                 <>
                   <Picture size={16} />
-                  {number(
-                    book.items.filter((i) => i.kind === "vision").length,
-                  )}{" "}
+                  {number(book.items.filter((i) => i.kind === "vision").length, locale)}{" "}
                   رؤى محفوظة
                 </>
               )}
@@ -267,74 +257,13 @@ export function Planner({ userName }: { userName: string }) {
             saveBook={saveBook}
             builtins={{
               week: (
-                <section className="week panel" aria-label="اختيار اليوم">
-                  <div className="section-head">
-                    <h2>
-                      <CalendarDays />
-                      {month}
-                    </h2>
-                    <div className="week-actions">
-                      <button
-                        aria-label="الأسبوع السابق"
-                        className="icon"
-                        disabled={disabled}
-                        onClick={() => selectDate(dateKey(shift(date, -7)))}
-                      >
-                        <ChevronRight />
-                      </button>
-                      <button
-                        className="today"
-                        disabled={disabled}
-                        onClick={() => selectDate(dateKey(new Date()))}
-                      >
-                        اليوم
-                      </button>
-                      <button
-                        aria-label="الأسبوع التالي"
-                        className="icon"
-                        disabled={disabled}
-                        onClick={() => selectDate(dateKey(shift(date, 7)))}
-                      >
-                        <ChevronLeft />
-                      </button>
-                      <label className="date-picker" title="اختيار تاريخ">
-                        <CalendarDays size={17} />
-                        <input
-                          type="date"
-                          aria-label="اختيار تاريخ"
-                          value={key}
-                          disabled={disabled}
-                          onChange={(e) => selectDate(e.target.value)}
-                          onClick={(e) => {
-                            try {
-                              e.currentTarget.showPicker();
-                            } catch {}
-                          }}
-                        />
-                      </label>
-                    </div>
-                  </div>
-                  <div className="days">
-                    {Array.from({ length: 7 }, (_, i) => {
-                      const d = shift(start, i),
-                        k = dateKey(d);
-                      return (
-                        <button
-                          disabled={disabled}
-                          className={k === key ? "chosen" : ""}
-                          aria-pressed={k === key}
-                          key={k}
-                          onClick={() => selectDate(k)}
-                        >
-                          <span>
-                            {key ? format(d, { weekday: "short" }) : "…"}
-                          </span>
-                          <b>{key ? number(d.getDate()) : "–"}</b>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
+                <AgendaCalendar
+                  date={date}
+                  selectedKey={key}
+                  locale={locale}
+                  disabled={disabled}
+                  selectDate={selectDate}
+                />
               ),
               tasks: (
                 <section className="panel tasks">
@@ -432,19 +361,20 @@ export function Planner({ userName }: { userName: string }) {
                   </h2>
                   <div className="progress-body">
                     <Circle
+                      locale={locale}
                       value={total ? Math.round((done * 100) / total) : 0}
                     />
                     <div className="counts">
                       <p>
                         <span>المهام</span>
                         <b>
-                          {number(taskCount)} / {number(day.tasks.length)}
+                          {number(taskCount, locale)} / {number(day.tasks.length, locale)}
                         </b>
                       </p>
                       <p>
                         <span>العادات</span>
                         <b>
-                          {number(habitCount)} / {number(habits.length)}
+                          {number(habitCount, locale)} / {number(habits.length, locale)}
                         </b>
                       </p>
                     </div>
